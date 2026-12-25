@@ -24,46 +24,45 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
 
-        self.iteraction = 0
+        self.iteration = 0
 
     def trim_messages(self, max_number=4):
-        if len(self.messages) > max_number:
+        if len(self.messages) <= max_number:
             return
 
         system_messages = [m for m in self.messages if m['role'] == 'system']
         other_messages = [m for m in self.messages if m['role'] != 'system']
 
-        # این برای این هستش که پیام های آخر رو نگه داره
-        trimed_messages = other_messages[-max_number:]
+        # Keep only the most recent non-system messages
+        trimmed_messages = other_messages[-max_number:]
 
-        # * این هم برای این هستش که آیتم های داخل هر لیست رو نگه داریم نه خوده لیست رو
-        self.messages = [*system_messages, *trimed_messages]
+        self.messages = [*system_messages, *trimmed_messages]
 
     def summarize_messages(self):
-        if self.iteraction % 5 != 0:
+        if self.iteration % 5 != 0:
             return
 
         system_messages = [m for m in self.messages if m['role'] == 'system']
         other_messages = [m for m in self.messages if m['role'] != 'system']
 
-        early_messages, last_massages = (
+        early_messages, last_messages = (
             other_messages[0:5], other_messages[5:])
 
         response = self.llm.chat.completions.create(
             model='openai/gpt-oss-20b',
             temperature=0.5,
             messages=[
-                {'role': 'system', 'content': 'Summarize these messages concisely, kepping key facts and information.'},
+                {'role': 'system', 'content': 'Summarize these messages concisely, keeping key facts and information.'},
                 *early_messages
             ]
         )
 
         summarized_message = {
             'role': 'system',
-            'content': f'this is a summary of 5 early messages: {response.choices[0].message.content}'
+            'content': f'This is a summary of 5 early messages: {response.choices[0].message.content}'
         }
 
-        self.messages = [*system_messages, summarized_message, *last_massages]
+        self.messages = [*system_messages, summarized_message, *last_messages]
         print('Summarization was successful')
 
     def bot(self, message):
@@ -106,7 +105,7 @@ class ChatBot:
         )
 
         while True:
-            self.iteraction += 1
+            self.iteration += 1
 
             user_input = input(
                 'Ask Something (type "q" to terminate): ').strip().lower()
@@ -117,8 +116,8 @@ class ChatBot:
 
             token_count = len(encoding.encode(user_input))
 
-            if token_count > 10:
-                print('Your prompt exceeded the limit. try a shorter ont please.')
+            if token_count > 500:
+                print('Your prompt exceeded the limit. Try a shorter one please.')
                 continue
 
             if self.total_tokens > 10_000:

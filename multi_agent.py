@@ -30,38 +30,40 @@ def veggie_info(veggie_name: str) -> str:
 fruit_agent = create_agent(
     model=llm,
     tools=[fruit_info],
-    system_prompt=' You are a fruit expert. Respond in one sentence.'
+    system_prompt='You are a fruit expert. Respond in one sentence.'
 )
 
 veggie_agent = create_agent(
     model=llm,
     tools=[veggie_info],
-    system_prompt='You are a veggie expert. Respond in one sentence'
+    system_prompt='You are a veggie expert. Respond in one sentence.'
 )
 
 
 def ask_fruit_expert(question: str) -> str:
-    '''Ask the fruit expert. User for ALL fruit question'''
+    """Ask the fruit expert. Use for all fruit questions."""
     response = fruit_agent.invoke(
-        {'messages': [{'role': 'user ', 'content': question}]})
+        {'messages': [{'role': 'user', 'content': question}]})
     return response['messages'][-1].content
 
 
 def ask_veggie_expert(question: str) -> str:
-    '''Ask the veggie expert. User for ALL veggie question'''
+    """Ask the veggie expert. Use for all vegetable questions."""
     response = veggie_agent.invoke(
-        {'messages': [{'role': 'user ', 'content': question}]})
+        {'messages': [{'role': 'user', 'content': question}]})
     return response['messages'][-1].content
 
 
 main_agent = create_agent(
     model=llm,
     tools=[ask_fruit_expert, ask_veggie_expert],
-    system_prompt='You have tow experts: ask_fruit_expert and ask_veggie_expert.'
-    'always delegate question to the appropriate expert.'
+    system_prompt=(
+        'You have two experts: ask_fruit_expert and ask_veggie_expert. '
+        'Always delegate questions to the appropriate expert.'
+    )
 )
 
-response = main_agent.invoke(
-    {'messages': [{'role': 'user', 'content': 'Is a tomato a fruit?'}]})
-
-print(response['messages'][-1].content)
+if __name__ == '__main__':
+    response = main_agent.invoke(
+        {'messages': [{'role': 'user', 'content': 'Is a tomato a fruit?'}]})
+    print(response['messages'][-1].content)
